@@ -43,3 +43,7 @@ next-env.d.ts
 
 # cloudinary AI skills
 .agents/skills/cloudinary-*/
+  .mcp.json
+  .agents
+  .claude
+  .skill-lock.json

@@ -1,0 +1,427 @@
+[
+  {
+    "id": "dropConstraint.Usage.Usage_userId_month_key",
+    "label": "Drop constraint \"Usage_userId_month_key\" on \"Usage\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Usage_userId_month_key",
+        "table": "Usage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Usage_userId_month_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Usage_userId_month_key",
+          "public",
+          "\"public\".\"Usage\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Usage_userId_month_key\" on \"Usage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Usage_userId_month_key\"",
+        "sql": "ALTER TABLE \"public\".\"Usage\" DROP CONSTRAINT \"Usage_userId_month_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Usage_userId_month_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Usage_userId_month_key",
+          "public",
+          "\"public\".\"Usage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Usage_userId_month_key\" on \"Usage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Generation.usageScope",
+    "label": "Add column \"usageScope\" to \"Generation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usageScope\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"usageScope\" on \"Generation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"usageScope\"",
+        "sql": "ALTER TABLE \"public\".\"Generation\" ADD COLUMN \"usageScope\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usageScope\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"usageScope\" on \"Generation\""
+        }
+      },
+      {
+        "description": "verify column \"usageScope\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "usageScope",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-Generation-usageScope",
+    "label": "Data transform: backfill-Generation-usageScope",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-Generation-usageScope has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Generation\" WHERE \"Generation\".\"usageScope\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-Generation-usageScope",
+        "sql": "UPDATE \"public\".\"Generation\" SET \"usageScope\" = $1 WHERE \"Generation\".\"usageScope\" IS NULL",
+        "params": [
+          "user:legacy"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-Generation-usageScope resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Generation\" WHERE \"Generation\".\"usageScope\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Generation",
+            "column": "usageScope",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Generation.usageScope",
+    "label": "Set NOT NULL on \"Generation\".\"usageScope\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usageScope\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"usageScope\" on \"Generation\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"usageScope\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Generation\" WHERE \"usageScope\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Generation",
+            "column": "usageScope",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"usageScope\"",
+        "sql": "ALTER TABLE \"public\".\"Generation\" ALTER COLUMN \"usageScope\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usageScope\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "usageScope",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Usage.usageScope",
+    "label": "Add column \"usageScope\" to \"Usage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Usage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usageScope\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Usage",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"usageScope\" on \"Usage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"usageScope\"",
+        "sql": "ALTER TABLE \"public\".\"Usage\" ADD COLUMN \"usageScope\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usageScope\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Usage",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"usageScope\" on \"Usage\""
+        }
+      },
+      {
+        "description": "verify column \"usageScope\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Usage",
+          "usageScope",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-Usage-usageScope",
+    "label": "Data transform: backfill-Usage-usageScope",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Usage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-Usage-usageScope has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Usage\" WHERE \"Usage\".\"usageScope\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-Usage-usageScope",
+        "sql": "UPDATE \"public\".\"Usage\" SET \"usageScope\" = $1, \"updatedAt\" = $2 WHERE \"Usage\".\"usageScope\" IS NULL",
+        "params": [
+          "user:legacy",
+          "2026-12-24T18:01:20.217Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-Usage-usageScope resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Usage\" WHERE \"Usage\".\"usageScope\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Usage",
+            "column": "usageScope",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Usage.usageScope",
+    "label": "Set NOT NULL on \"Usage\".\"usageScope\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usageScope",
+        "table": "Usage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usageScope\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Usage",
+          "usageScope"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"usageScope\" on \"Usage\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"usageScope\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Usage\" WHERE \"usageScope\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Usage",
+            "column": "usageScope",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"usageScope\"",
+        "sql": "ALTER TABLE \"public\".\"Usage\" ALTER COLUMN \"usageScope\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usageScope\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Usage",
+          "usageScope",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Usage.Usage_usageScope_month_key",
+    "label": "Add unique constraint on \"Usage\" (usageScope, month)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Usage_usageScope_month_key",
+        "table": "Usage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Usage_usageScope_month_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Usage_usageScope_month_key",
+          "public",
+          "\"public\".\"Usage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Usage_usageScope_month_key\" on \"Usage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Usage_usageScope_month_key\"",
+        "sql": "ALTER TABLE \"public\".\"Usage\" ADD CONSTRAINT \"Usage_usageScope_month_key\" UNIQUE (\"usageScope\", \"month\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Usage_usageScope_month_key\" exists on (usageScope, month)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Usage_usageScope_month_key",
+          "public",
+          "\"public\".\"Usage\"",
+          "u",
+          "[\"usageScope\",\"month\"]"
+        ]
+      }
+    ]
+  }
+]

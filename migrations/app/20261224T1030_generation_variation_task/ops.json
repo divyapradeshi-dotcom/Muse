@@ -1,0 +1,228 @@
+[
+  {
+    "id": "dropIndex.Generation.generation_one_live_job_per_asset_action_57bd3a17",
+    "label": "Drop index \"generation_one_live_job_per_asset_action_57bd3a17\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "generation_one_live_job_per_asset_action_57bd3a17",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"generation_one_live_job_per_asset_action_57bd3a17\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"generation_one_live_job_per_asset_action_57bd3a17\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"generation_one_live_job_per_asset_action_57bd3a17\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"generation_one_live_job_per_asset_action_57bd3a17\"",
+        "sql": "DROP INDEX \"public\".\"generation_one_live_job_per_asset_action_57bd3a17\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"generation_one_live_job_per_asset_action_57bd3a17\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"generation_one_live_job_per_asset_action_57bd3a17\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"generation_one_live_job_per_asset_action_57bd3a17\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Generation.providerTaskId",
+    "label": "Add column \"providerTaskId\" to \"Generation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "providerTaskId",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerTaskId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "providerTaskId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerTaskId\" on \"Generation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerTaskId\"",
+        "sql": "ALTER TABLE \"public\".\"Generation\" ADD COLUMN \"providerTaskId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerTaskId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "providerTaskId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerTaskId\" on \"Generation\""
+        }
+      },
+      {
+        "description": "verify column \"providerTaskId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "providerTaskId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Generation.variationIndex",
+    "label": "Add column \"variationIndex\" to \"Generation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variationIndex",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variationIndex\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "variationIndex"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"variationIndex\" on \"Generation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variationIndex\"",
+        "sql": "ALTER TABLE \"public\".\"Generation\" ADD COLUMN \"variationIndex\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variationIndex\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "variationIndex"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"variationIndex\" on \"Generation\""
+        }
+      },
+      {
+        "description": "verify column \"variationIndex\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "variationIndex",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"variationIndex\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Generation",
+          "variationIndex",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Generation.generation_one_live_job_per_asset_action_slot_9f77d63b",
+    "label": "Create index \"generation_one_live_job_per_asset_action_slot_9f77d63b\" on \"Generation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "generation_one_live_job_per_asset_action_slot_9f77d63b",
+        "table": "Generation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"generation_one_live_job_per_asset_action_slot_9f77d63b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"generation_one_live_job_per_asset_action_slot_9f77d63b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"generation_one_live_job_per_asset_action_slot_9f77d63b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"generation_one_live_job_per_asset_action_slot_9f77d63b\"",
+        "sql": "CREATE UNIQUE INDEX \"generation_one_live_job_per_asset_action_slot_9f77d63b\" ON \"public\".\"Generation\" (\"sourceAssetId\", \"action\", \"variationIndex\") WHERE (status IN ('queued', 'running'))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"generation_one_live_job_per_asset_action_slot_9f77d63b\" exists on \"Generation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"generation_one_live_job_per_asset_action_slot_9f77d63b\"",
+          "i",
+          "I",
+          "\"public\".\"Generation\"",
+          "btree",
+          "[\"sourceAssetId\",\"action\",\"variationIndex\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  }
+]

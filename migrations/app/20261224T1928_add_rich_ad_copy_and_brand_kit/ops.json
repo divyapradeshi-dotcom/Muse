@@ -1,0 +1,390 @@
+[
+  {
+    "id": "table.BrandKit",
+    "label": "Create table \"BrandKit\"",
+    "summary": "Creates table \"BrandKit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BrandKit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BrandKit\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BrandKit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BrandKit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BrandKit\"",
+        "sql": "CREATE TABLE \"public\".\"BrandKit\" (\n  \"accentColor\" text DEFAULT '#FACC15' NOT NULL,\n  \"brandName\" text DEFAULT '' NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"logoAssetId\" text,\n  \"logoFormat\" text,\n  \"logoPublicId\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usageScope\" text NOT NULL,\n  \"userId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BrandKit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BrandKit\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BrandKit\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Asset.ctaText",
+    "label": "Add column \"ctaText\" to \"Asset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ctaText",
+        "table": "Asset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ctaText\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "ctaText"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"ctaText\" on \"Asset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ctaText\"",
+        "sql": "ALTER TABLE \"public\".\"Asset\" ADD COLUMN \"ctaText\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ctaText\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "ctaText"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ctaText\" on \"Asset\""
+        }
+      },
+      {
+        "description": "verify column \"ctaText\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "ctaText",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Asset.showBrandLogo",
+    "label": "Add column \"showBrandLogo\" to \"Asset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "showBrandLogo",
+        "table": "Asset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"showBrandLogo\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "showBrandLogo"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"showBrandLogo\" on \"Asset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"showBrandLogo\"",
+        "sql": "ALTER TABLE \"public\".\"Asset\" ADD COLUMN \"showBrandLogo\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"showBrandLogo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "showBrandLogo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"showBrandLogo\" on \"Asset\""
+        }
+      },
+      {
+        "description": "verify column \"showBrandLogo\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "showBrandLogo",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"showBrandLogo\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "showBrandLogo",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Asset.subheadlineText",
+    "label": "Add column \"subheadlineText\" to \"Asset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subheadlineText",
+        "table": "Asset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subheadlineText\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "subheadlineText"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"subheadlineText\" on \"Asset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"subheadlineText\"",
+        "sql": "ALTER TABLE \"public\".\"Asset\" ADD COLUMN \"subheadlineText\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subheadlineText\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "subheadlineText"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"subheadlineText\" on \"Asset\""
+        }
+      },
+      {
+        "description": "verify column \"subheadlineText\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Asset",
+          "subheadlineText",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.BrandKit.BrandKit_usageScope_key",
+    "label": "Add unique constraint on \"BrandKit\" (usageScope)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BrandKit_usageScope_key",
+        "table": "BrandKit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BrandKit_usageScope_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BrandKit_usageScope_key",
+          "public",
+          "\"public\".\"BrandKit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BrandKit_usageScope_key\" on \"BrandKit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BrandKit_usageScope_key\"",
+        "sql": "ALTER TABLE \"public\".\"BrandKit\" ADD CONSTRAINT \"BrandKit_usageScope_key\" UNIQUE (\"usageScope\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BrandKit_usageScope_key\" exists on (usageScope)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BrandKit_usageScope_key",
+          "public",
+          "\"public\".\"BrandKit\"",
+          "u",
+          "[\"usageScope\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BrandKit.BrandKit_userId_idx_a489d58a",
+    "label": "Create index \"BrandKit_userId_idx_a489d58a\" on \"BrandKit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BrandKit_userId_idx_a489d58a",
+        "table": "BrandKit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BrandKit_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BrandKit_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BrandKit_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BrandKit_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"BrandKit_userId_idx_a489d58a\" ON \"public\".\"BrandKit\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BrandKit_userId_idx_a489d58a\" exists on \"BrandKit\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BrandKit_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"BrandKit\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BrandKit.BrandKit_userId_fkey",
+    "label": "Add foreign key \"BrandKit_userId_fkey\" on \"BrandKit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BrandKit_userId_fkey",
+        "table": "BrandKit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BrandKit_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BrandKit_userId_fkey",
+          "public",
+          "\"public\".\"BrandKit\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BrandKit_userId_fkey\" on \"BrandKit\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BrandKit_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BrandKit\"\nADD CONSTRAINT \"BrandKit_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BrandKit_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BrandKit_userId_fkey",
+          "public",
+          "\"public\".\"BrandKit\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,179 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum MessageRole {
+  @@type("pg/text@1")
+  user = "user"
+  assistant = "assistant"
+}
+
+enum MessageAction {
+  @@type("pg/text@1")
+  generate = "generate"
+  edit = "edit"
+  background = "background"
+  remove = "remove"
+  fill_16_9 = "fill_16_9"
+  headline = "headline"
+}
+
+enum AssetKind {
+  @@type("pg/text@1")
+  upload = "upload"
+  variation = "variation"
+  edit = "edit"
+  fill_16_9 = "fill_16_9"
+}
+
+enum GenerationAction {
+  @@type("pg/text@1")
+  generate = "generate"
+  edit = "edit"
+  background = "background"
+  remove = "remove"
+  fill_16_9 = "fill_16_9"
+}
+
+enum GenerationStatus {
+  @@type("pg/text@1")
+  queued = "queued"
+  running = "running"
+  succeeded = "succeeded"
+  failed = "failed"
+}
+
+model User {
+  id          String       @id
+  createdAt   DateTime     @default(now())
+  chats       Chat[]
+  messages    Message[]
+  assets      Asset[]
+  generations Generation[]
+  usages      Usage[]
+  brandKits   BrandKit[]
+}
+
+model Chat {
+  id              String    @id @onCreate(uuid())
+  userId          String?
+  organizationId  String?
+  title           String
+  selectedAssetId String?
+  aspectRatio     String    @default("1:1")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @onCreate(now()) @onUpdate(now())
+
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  selectedAsset Asset?    @relation("ChatSelectedAsset", fields: [selectedAssetId], references: [id], onDelete: SetNull)
+  messages      Message[]
+  assets        Asset[]   @relation("ChatAssets")
+
+  @@index([organizationId, updatedAt])
+  @@index([userId, organizationId, updatedAt])
+}
+
+model Message {
+  id           String         @id @onCreate(uuid())
+  chatId       String
+  userId       String?
+  role         MessageRole
+  action       MessageAction?
+  prompt       String
+  inputAssetId String?
+  createdAt    DateTime       @default(now())
+
+  chat        Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  inputAsset  Asset?       @relation("MessageInputAsset", fields: [inputAssetId], references: [id], onDelete: SetNull)
+  generations Generation[]
+}
+
+model Asset {
+  id                 String    @id @onCreate(uuid())
+  userId             String?
+  chatId             String
+  parentId           String?
+  kind               AssetKind
+  cloudinaryPublicId String    @unique
+  cloudinaryAssetId  String
+  width              Int
+  height             Int
+  format             String
+  bytes              Int
+  headlineText       String?
+  headlineStyle      String?
+  subheadlineText    String?
+  ctaText            String?
+  showBrandLogo      Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+
+  user                User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  chat                Chat         @relation("ChatAssets", fields: [chatId], references: [id], onDelete: Cascade)
+  parent              Asset?       @relation("AssetLineage", fields: [parentId], references: [id], onDelete: SetNull)
+  children            Asset[]      @relation("AssetLineage")
+  selectedInChats     Chat[]       @relation("ChatSelectedAsset")
+  inputInMessages     Message[]    @relation("MessageInputAsset")
+  sourceInGenerations Generation[] @relation("GenerationSourceAsset")
+  outputInGenerations Generation[] @relation("GenerationOutputAsset")
+}
+
+model Generation {
+  id             String           @id @onCreate(uuid())
+  userId         String?
+  messageId      String
+  sourceAssetId  String?
+  outputAssetId  String?
+  action         GenerationAction
+  status         GenerationStatus
+  cost           Int
+  variationIndex Int              @default(0)
+  providerTaskId String?
+  idempotencyKey String           @unique
+  usageScope     String
+  usageMonth     String
+  errorMessage   String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime         @default(now())
+
+  user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  message     Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  sourceAsset Asset?  @relation("GenerationSourceAsset", fields: [sourceAssetId], references: [id], onDelete: SetNull)
+  outputAsset Asset?  @relation("GenerationOutputAsset", fields: [outputAssetId], references: [id], onDelete: SetNull)
+
+  @@check(expression: sql`cost >= 0`, name: "generation_cost_non_negative")
+  @@index([sourceAssetId, action, variationIndex], unique: true, where: sql`status IN ('queued', 'running')`, name: "generation_one_live_job_per_asset_action_slot")
+}
+
+model Usage {
+  id         String   @id @onCreate(uuid())
+  userId     String?
+  usageScope String
+  month      String
+  used       Int      @default(0)
+  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([usageScope, month])
+  @@check(expression: sql`used >= 0`, name: "usage_used_non_negative")
+}
+
+model BrandKit {
+  id           String   @id @onCreate(uuid())
+  usageScope   String   @unique
+  userId       String?
+  brandName    String   @default("")
+  accentColor  String   @default("#FACC15")
+  logoPublicId String?
+  logoAssetId  String?
+  logoFormat   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
